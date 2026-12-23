@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="240" fill="url(#bgGrad)"/>
+  <rect width="1024" height="1024" rx="240" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="16"/>
+  <g transform="translate(180, 430)">
+    <path d="M120 260 L120 340 L220 300 Z" fill="url(#accentGrad)"/>
+    <path d="M120 340 L300 340 L220 300 Z" fill="url(#accentGrad)"/>
+    <path d="M120 540 L120 620 L220 580 Z" fill="url(#accentGrad)"/>
+    <path d="M120 620 L300 620 L220 580 Z" fill="url(#accentGrad)"/>
+    <text x="340" y="460" font-family="system-ui, -apple-system, sans-serif" font-size="160" font-weight="800" fill="#ffffff" letter-spacing="-8">&lt;/&gt;</text>
+  </g>
+  <circle cx="880" cy="140" r="60" fill="rgba(99,102,241,0.25)"/>
+  <circle cx="880" cy="140" r="24" fill="#6366f1"/>
+  <circle cx="910" cy="110" r="14" fill="#a855f7"/>
+  <circle cx="850" cy="170" r="10" fill="#22d3ee"/>
+</svg>
