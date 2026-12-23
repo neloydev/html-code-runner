@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="1024dp"
+    android:height="1024dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group>
+        <!-- Code bracket symbol -->
+        <path
+            android:pathData="M 120 260 L 120 340 L 220 300 Z M 120 340 L 300 340 L 220 300 Z M 120 540 L 120 620 L 220 580 Z M 120 620 L 300 620 L 220 580 Z"
+            android:fillColor="#FFFFFF"
+            android:strokeWidth="0"/>
+        <!-- </> text mark -->
+        <path
+            android:pathData="M 340 420 L 340 500 L 380 460 Z M 380 460 L 480 460 L 420 520 Z M 380 460 L 480 460 L 420 400 Z M 460 420 L 460 500 L 500 460 Z M 460 500 L 560 500 L 500 460 Z"
+            android:fillColor="#FFFFFF"
+            android:strokeWidth="0"/>
+    </group>
+</vector>

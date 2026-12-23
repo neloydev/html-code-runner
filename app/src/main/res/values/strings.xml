@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">HTML Code Runner</string>
+    <string name="tab_html">HTML</string>
+    <string name="tab_css">CSS</string>
+    <string name="tab_js">JavaScript</string>
+    <string name="hint_html">Write HTML code here...</string>
+    <string name="hint_css">Write CSS code here...</string>
+    <string name="hint_js">Write JavaScript code here...</string>
+    <string name="live_preview">Live Preview</string>
+    <string name="btn_run">Run Code</string>
+    <string name="btn_reset">Reset</string>
+    <string name="btn_copy">Copy</string>
+    <string name="btn_download">Download</string>
+    <string name="toast_copied">Copied to clipboard</string>
+    <string name="toast_reset">Reset to default code</string>
+    <string name="toast_downloaded">Saved to Downloads</string>
+    <string name="toast_permission">Storage permission needed to download</string>
+    <string name="code_lines">lines</string>
+</resources>

@@ -1,0 +1,75 @@
+name: Build Gradle Android APK
+on: [push]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+      - name: Prepare & Auto-Heal Gradle Android Config
+        run: |
+          rm -rf gradlew gradlew.bat gradle/wrapper
+          printf "org.gradle.jvmargs=-Xmx3072m\norg.gradle.parallel=true\norg.gradle.caching=true\nandroid.useAndroidX=true\nandroid.enableJetifier=true\n" > gradle.properties
+          if [ -n "$ANDROID_HOME" ]; then
+            echo "sdk.dir=$ANDROID_HOME" > local.properties
+          fi
+          if [ ! -f settings.gradle ] && [ ! -f settings.gradle.kts ]; then
+            cat << 'EOF' > settings.gradle
+pluginManagement {
+    repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = "ArinzuApp"
+include ':app'
+EOF
+          fi
+          if [ ! -f build.gradle ] && [ ! -f build.gradle.kts ]; then
+            cat << 'EOF' > build.gradle
+plugins {
+    id 'com.android.application' version '8.7.2' apply false
+}
+EOF
+          fi
+          if [ ! -f app/build.gradle ] && [ ! -f app/build.gradle.kts ]; then
+            PKG=$(grep -o 'package="[^"]*"' app/src/main/AndroidManifest.xml 2>/dev/null | head -n 1 | cut -d'"' -f2)
+            if [ -z "$PKG" ]; then PKG="com.innocent.app.custom"; fi
+            cat << EOF > app/build.gradle
+plugins { id 'com.android.application' }
+android {
+    namespace "$PKG"
+    compileSdk 34
+    defaultConfig {
+        applicationId "$PKG"
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+EOF
+          fi
+      - name: Build signed installable APK
+        run: |
+          gradle assembleDebug --no-daemon --console=plain
+      - name: Verify & Upload APK Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK_FILE=$(find . -path "*/outputs/apk/*" -name "*.apk" ! -name "*unsigned*" | head -n 1)
+          test -s "$APK_FILE"
+          gh release create "build-1797999156844" "$APK_FILE" --title "Build build-1797999156844" --notes "Built by Arinzu Code Cloud Builder"
