@@ -1,22 +1,26 @@
 <resources>
-    <!-- Calm neutral ramp + one indigo accent (unslop) -->
-    <color name="bg">#F8FAFC</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="surface_2">#F1F5F9</color>
-    <color name="surface_3">#E2E8F0</color>
-    <color name="text">#0F172A</color>
-    <color name="text_muted">#64748B</color>
-    <color name="text_dim">#94A3B8</color>
-    <color name="border">#CBD5E1</color>
-    <color name="border_focus">#4F46E5</color>
-    <color name="accent">#4F46E5</color>
-    <color name="accent_hover">#4338CA</color>
+    <!-- VS Code Dark Theme palette -->
+    <color name="bg">#1E1E1E</color>
+    <color name="surface">#252526</color>
+    <color name="surface_2">#2D2D30</color>
+    <color name="surface_3">#333337</color>
+    <color name="text">#CCCCCC</color>
+    <color name="text_muted">#858585</color>
+    <color name="text_dim">#6A6A6A</color>
+    <color name="border">#333337</color>
+    <color name="border_focus">#007ACC</color>
+    <color name="accent">#007ACC</color>
+    <color name="accent_hover">#0062A3</color>
     <color name="accent_fg">#FFFFFF</color>
-    <color name="accent_bg">#E0E7FF</color>
-    <color name="preview_bg">#FFFFFF</color>
-    <color name="window_bg">#F8FAFC</color>
-    <color name="divider">#E2E8F0</color>
-    <color name="tab_text_active">#4F46E5</color>
-    <color name="tab_text_inactive">#64748B</color>
-    <color name="tab_text">#64748B</color>
+    <color name="accent_bg">#007ACC</color>
+    <color name="preview_bg">#1E1E1E</color>
+    <color name="window_bg">#1E1E1E</color>
+    <color name="divider">#333337</color>
+    <color name="tab_text_active">#CCCCCC</color>
+    <color name="tab_text_inactive">#858585</color>
+    <color name="tab_text">#858585</color>
+    <color name="activity_bar">#333337</color>
+    <color name="activity_bar_active">#007ACC</color>
+    <color name="status_bar">#007ACC</color>
+    <color name="status_bar_text">#CCCCCC</color>
 </resources>

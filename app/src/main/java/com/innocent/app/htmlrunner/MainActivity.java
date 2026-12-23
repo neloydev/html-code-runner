@@ -1,7 +1,6 @@
 package com.innocent.app.htmlrunner;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -12,12 +11,11 @@ import android.os.Environment;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
-import android.view.ViewGroup;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.LinearLayout;
+import android.widget.ImageButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -161,6 +159,33 @@ public class MainActivity extends Activity {
 
             @Override
             public void afterTextChanged(Editable s) {
+            }
+        });
+
+        // Activity bar clicks
+        ImageButton activityExplorer = findViewById(R.id.activity_explorer);
+        ImageButton activitySearch = findViewById(R.id.activity_search);
+        ImageButton activityRun = findViewById(R.id.activity_run);
+
+        activityExplorer.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Toast.makeText(MainActivity.this, "Explorer", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        activitySearch.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Toast.makeText(MainActivity.this, "Search", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        activityRun.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                saveCurrentCode();
+                renderPreview();
             }
         });
 
