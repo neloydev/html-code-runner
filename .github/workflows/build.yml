@@ -244,4 +244,4 @@ jobs:
         run: |
           APK_FILE=$(find . -path "*/outputs/apk/*" -name "*.apk" ! -name "*unsigned*" | head -n 1)
           test -s "$APK_FILE"
-          gh release create "build-1797999624463" "$APK_FILE" --title "Build build-1797999624463" --notes "Built by Arinzu Code"
+          gh release create "build-1797999701403" "$APK_FILE" --title "Build build-1797999701403" --notes "Built by Arinzu Code"
