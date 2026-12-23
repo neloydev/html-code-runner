@@ -19,4 +19,5 @@
     <color name="divider">#E2E8F0</color>
     <color name="tab_text_active">#4F46E5</color>
     <color name="tab_text_inactive">#64748B</color>
+    <color name="tab_text">#64748B</color>
 </resources>
