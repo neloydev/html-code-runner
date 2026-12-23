@@ -14,62 +14,234 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
-      - name: Prepare & Auto-Heal Gradle Android Config
+      - name: Auto-fix common Gradle & Android project issues
         run: |
-          rm -rf gradlew gradlew.bat gradle/wrapper
-          printf "org.gradle.jvmargs=-Xmx3072m\norg.gradle.parallel=true\norg.gradle.caching=true\nandroid.useAndroidX=true\nandroid.enableJetifier=true\n" > gradle.properties
-          if [ -n "$ANDROID_HOME" ]; then
-            echo "sdk.dir=$ANDROID_HOME" > local.properties
-          fi
-          if [ ! -f settings.gradle ] && [ ! -f settings.gradle.kts ]; then
-            cat << 'EOF' > settings.gradle
-pluginManagement {
-    repositories { google(); mavenCentral(); gradlePluginPortal() }
-}
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories { google(); mavenCentral() }
-}
-rootProject.name = "ArinzuApp"
-include ':app'
-EOF
-          fi
-          if [ ! -f build.gradle ] && [ ! -f build.gradle.kts ]; then
-            cat << 'EOF' > build.gradle
-plugins {
-    id 'com.android.application' version '8.7.2' apply false
-}
-EOF
-          fi
-          if [ ! -f app/build.gradle ] && [ ! -f app/build.gradle.kts ]; then
-            PKG=$(grep -o 'package="[^"]*"' app/src/main/AndroidManifest.xml 2>/dev/null | head -n 1 | cut -d'"' -f2)
-            if [ -z "$PKG" ]; then PKG="com.innocent.app.custom"; fi
-            cat << EOF > app/build.gradle
-plugins { id 'com.android.application' }
-android {
-    namespace "$PKG"
-    compileSdk 34
-    defaultConfig {
-        applicationId "$PKG"
-        minSdk 21
-        targetSdk 34
-        versionCode 1
-        versionName "1.0"
-    }
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-}
-EOF
-          fi
+          python3 - <<'PY'
+          import os, re, shutil, zlib, struct
+
+          # 1. Always write clean gradle.properties
+          with open("gradle.properties", "w") as f:
+              f.write("org.gradle.jvmargs=-Xmx2048m\nandroid.useAndroidX=true\nandroid.enableJetifier=true\n")
+
+          # 2. Write local.properties from ANDROID_HOME
+          sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT") or ""
+          if sdk:
+              with open("local.properties", "w") as f:
+                  f.write(f"sdk.dir={sdk}\n")
+
+          # 3. Remove broken wrapper so verified Gradle 8.10.2 is always used
+          for w in ("gradlew", "gradlew.bat"):
+              if os.path.exists(w):
+                  os.remove(w)
+          if os.path.isdir("gradle/wrapper"):
+              shutil.rmtree("gradle/wrapper", ignore_errors=True)
+
+          # 4. If flat project (src/main at root without app/src/main), move into app/
+          if not os.path.isdir("app/src/main") and os.path.isdir("src/main"):
+              os.makedirs("app/src", exist_ok=True)
+              shutil.move("src/main", "app/src/main")
+
+          # Detect package / namespace from manifest or java/kt sources
+          manifest_path = "app/src/main/AndroidManifest.xml"
+          detected_pkg = "com.innocent.app.custom"
+          if os.path.exists(manifest_path):
+              m_raw = open(manifest_path, encoding="utf-8", errors="ignore").read()
+              pm = re.search(r'\bpackage\s*=\s*"([^"]+)"', m_raw)
+              if pm:
+                  detected_pkg = pm.group(1).strip()
+          if detected_pkg == "com.innocent.app.custom" and os.path.isdir("app/src/main"):
+              for root, _, fns in os.walk("app/src/main"):
+                  for fn in fns:
+                      if fn.endswith((".java", ".kt")):
+                          src_txt = open(os.path.join(root, fn), encoding="utf-8", errors="ignore").read()
+                          pm = re.search(r'^\s*package\s+([A-Za-z0-9_.]+)', src_txt, re.M)
+                          if pm:
+                              detected_pkg = pm.group(1).strip()
+                              break
+                  if detected_pkg != "com.innocent.app.custom":
+                      break
+
+          # Detect if Kotlin sources exist
+          has_kotlin = False
+          if os.path.isdir("app/src/main"):
+              for root, _, fns in os.walk("app/src/main"):
+                  if any(fn.endswith(".kt") for fn in fns):
+                      has_kotlin = True
+                      break
+
+          # 5. Auto-scaffold settings.gradle / root build.gradle / app/build.gradle if missing
+          has_settings = os.path.exists("settings.gradle") or os.path.exists("settings.gradle.kts")
+          if not has_settings:
+              with open("settings.gradle", "w", encoding="utf-8") as f:
+                  f.write(
+                      "pluginManagement {\n"
+                      "    repositories {\n"
+                      "        google()\n"
+                      "        mavenCentral()\n"
+                      "        gradlePluginPortal()\n"
+                      "    }\n"
+                      "}\n"
+                      "dependencyResolutionManagement {\n"
+                      "    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)\n"
+                      "    repositories {\n"
+                      "        google()\n"
+                      "        mavenCentral()\n"
+                      "    }\n"
+                      "}\n"
+                      "rootProject.name = 'App'\n"
+                      "include ':app'\n"
+                  )
+
+          has_root_build = os.path.exists("build.gradle") or os.path.exists("build.gradle.kts")
+          if not has_root_build:
+              kt_plugin = "    id 'org.jetbrains.kotlin.android' version '1.9.25' apply false\n" if has_kotlin else ""
+              with open("build.gradle", "w", encoding="utf-8") as f:
+                  f.write(
+                      "plugins {\n"
+                      "    id 'com.android.application' version '8.7.3' apply false\n"
+                      f"{kt_plugin}"
+                      "}\n"
+                  )
+
+          has_app_build = os.path.exists("app/build.gradle") or os.path.exists("app/build.gradle.kts")
+          if not has_app_build and os.path.isdir("app/src/main"):
+              kt_apply = "    id 'org.jetbrains.kotlin.android'\n" if has_kotlin else ""
+              kt_opts = "    kotlinOptions { jvmTarget = '17' }\n" if has_kotlin else ""
+              with open("app/build.gradle", "w", encoding="utf-8") as f:
+                  f.write(
+                      "plugins {\n"
+                      "    id 'com.android.application'\n"
+                      f"{kt_apply}"
+                      "}\n"
+                      "android {\n"
+                      f"    namespace '{detected_pkg}'\n"
+                      "    compileSdk 34\n"
+                      "    defaultConfig {\n"
+                      f"        applicationId '{detected_pkg}'\n"
+                      "        minSdk 21\n"
+                      "        targetSdk 34\n"
+                      "        versionCode 1\n"
+                      "        versionName '1.0'\n"
+                      "    }\n"
+                      "    compileOptions {\n"
+                      "        sourceCompatibility JavaVersion.VERSION_17\n"
+                      "        targetCompatibility JavaVersion.VERSION_17\n"
+                      "    }\n"
+                      f"{kt_opts}"
+                      "}\n"
+                      "dependencies {\n"
+                      "    implementation 'androidx.appcompat:appcompat:1.7.0'\n"
+                      "    implementation 'com.google.android.material:material:1.12.0'\n"
+                      "}\n"
+                  )
+
+          # 6. Auto-align AGP version to 8.7.3 (100% compatible with Gradle 8.10.2 & JDK 17)
+          for gf in ("build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "app/build.gradle", "app/build.gradle.kts"):
+              if not os.path.exists(gf):
+                  continue
+              txt = open(gf, encoding="utf-8", errors="ignore").read()
+              orig = txt
+              txt = re.sub(
+                  r'(id\s*\(?\s*[\x27"]com\.android\.(?:application|library)[\x27"]\s*\)?\s+version\s+[\x27"])[0-9]+\.[0-9]+\.[0-9]+([^\x27"]*[\x27"])',
+                  r'\g<1>8.7.3\g<2>',
+                  txt,
+              )
+              txt = re.sub(
+                  r'(com\.android\.tools\.build:gradle:)[0-9]+\.[0-9]+\.[0-9]+([^\x27"]*)',
+                  r'\g<1>8.7.3',
+                  txt,
+              )
+              if txt != orig:
+                  open(gf, "w", encoding="utf-8").write(txt)
+
+          # 7. Generate valid PNG ic_launcher if missing (prevents #1 AAPT2 crash)
+          def make_png(path):
+              if os.path.exists(path):
+                  return
+              os.makedirs(os.path.dirname(path), exist_ok=True)
+              w, h = 48, 48
+              raw = b"".join(b"\x00" + b"\x24\x47\x43\xff" * w for _ in range(h))
+              def chunk(t, d):
+                  return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+              png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+              with open(path, "wb") as f:
+                  f.write(png)
+
+          res_root = "app/src/main/res"
+          if os.path.isdir("app/src/main"):
+              has_mip = any(os.path.exists(f"{res_root}/{d}/ic_launcher.{ext}") for d in ("mipmap-hdpi","mipmap-mdpi","mipmap-xhdpi","mipmap-xxhdpi","mipmap-xxxhdpi","mipmap-anydpi-v26") for ext in ("png","webp","xml"))
+              if not has_mip:
+                  make_png(f"{res_root}/mipmap-hdpi/ic_launcher.png")
+              has_round = any(os.path.exists(f"{res_root}/{d}/ic_launcher_round.{ext}") for d in ("mipmap-hdpi","mipmap-mdpi","mipmap-xhdpi","mipmap-xxhdpi","mipmap-xxxhdpi","mipmap-anydpi-v26") for ext in ("png","webp","xml"))
+              if not has_round:
+                  make_png(f"{res_root}/mipmap-hdpi/ic_launcher_round.png")
+              if not os.path.exists(f"{res_root}/drawable/ic_launcher.png") and not os.path.exists(f"{res_root}/drawable/ic_launcher.xml"):
+                  make_png(f"{res_root}/drawable/ic_launcher.png")
+
+          # 8. Fix app/build.gradle(.kts) namespace & compileSdk + AndroidManifest.xml AGP 8 rules
+          app_gradle = "app/build.gradle.kts" if os.path.exists("app/build.gradle.kts") else ("app/build.gradle" if os.path.exists("app/build.gradle") else "")
+          if app_gradle:
+              g_txt = open(app_gradle, encoding="utf-8", errors="ignore").read()
+              orig_g = g_txt
+              is_kts = app_gradle.endswith(".kts")
+              # Ensure namespace is set (required by AGP 8+)
+              if not re.search(r'\bnamespace\b', g_txt):
+                  ns_line = f'    namespace = "{detected_pkg}"\n' if is_kts else f"    namespace '{detected_pkg}'\n"
+                  g_txt = re.sub(r'(android\s*\{\s*\n)', r'\1' + ns_line, g_txt, count=1)
+              # Ensure compileSdk is at least 34
+              g_txt = re.sub(r'compileSdk\s*=?\s*(?:2[0-9]|3[0-3])\b', 'compileSdk = 34' if is_kts else 'compileSdk 34', g_txt)
+              g_txt = re.sub(r'compileSdkVersion\s*\(?\s*(?:2[0-9]|3[0-3])\s*\)?', 'compileSdk = 34' if is_kts else 'compileSdk 34', g_txt)
+              if g_txt != orig_g:
+                  open(app_gradle, "w", encoding="utf-8").write(g_txt)
+
+          if os.path.exists(manifest_path):
+              m_txt = open(manifest_path, encoding="utf-8", errors="ignore").read()
+              orig_m = m_txt
+              # Strip package="..." if namespace is in app/build.gradle(.kts) (AGP 8 rule)
+              if app_gradle and "namespace" in open(app_gradle, encoding="utf-8", errors="ignore").read():
+                  m_txt = re.sub(r'\s+package\s*=\s*"[^"]+"', '', m_txt, count=1)
+              # Ensure android:exported="true" on activities with <intent-filter> (Android 12+ rule)
+              def add_exported(match):
+                  tag = match.group(0)
+                  if "android:exported" in tag:
+                      return tag
+                  return re.sub(r'<activity\b', '<activity android:exported="true"', tag, count=1)
+              m_txt = re.sub(r'<activity\b[^>]*>[\s\S]*?<intent-filter>[\s\S]*?</activity>', add_exported, m_txt)
+              if m_txt != orig_m:
+                  open(manifest_path, "w", encoding="utf-8").write(m_txt)
+          PY
       - name: Build signed installable APK
         run: |
-          gradle assembleDebug --no-daemon --console=plain
+          set -o pipefail
+          gradle assembleDebug --no-daemon --console=plain 2>&1 | tee build_error.log
+      - name: Print concise errors on failure
+        if: failure()
+        run: |
+          echo "=== ARINZU_BUILD_ERRORS_START ==="
+          python3 - <<'PY'
+          import os, re
+          lines = open("build_error.log", encoding="utf-8", errors="ignore").read().splitlines() if os.path.exists("build_error.log") else []
+          filtered = [ln for ln in lines if not re.match(r"^\s+at\s+(org\.gradle|java\.|jdk\.|sun\.|groovy\.|org\.codehaus)", ln)]
+          out = []
+          for i, ln in enumerate(filtered):
+              low = ln.lower()
+              if any(k in low for k in (
+                  "error:", "failure:", "what went wrong", "caused by:",
+                  "exception", "e: ", "could not ", "compilation failed",
+                  "unresolved reference", "aapt", "cannot find symbol",
+                  "execution failed for task", "> task ", "failed",
+              )):
+                  out.extend(filtered[max(0, i-1):min(len(filtered), i+4)])
+          if out:
+              print("\n".join(dict.fromkeys(out))[:3000])
+          else:
+              print("\n".join(filtered[-80:])[:3000])
+          PY
+          echo "=== ARINZU_BUILD_ERRORS_END ==="
       - name: Verify & Upload APK Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           APK_FILE=$(find . -path "*/outputs/apk/*" -name "*.apk" ! -name "*unsigned*" | head -n 1)
           test -s "$APK_FILE"
-          gh release create "build-1798000175219" "$APK_FILE" --title "Build build-1798000175219" --notes "Built by Arinzu Code Cloud Builder"
+          gh release create "build-1798000201766" "$APK_FILE" --title "Build build-1798000201766" --notes "Built by Arinzu Code"
