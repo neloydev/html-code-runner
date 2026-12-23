@@ -208,7 +208,6 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccessFromFileURLs(false);
-        settings.setUniversalAccessFromFileURLs(false);
         previewWebView.setWebViewClient(new android.webkit.WebViewClient());
     }
 
