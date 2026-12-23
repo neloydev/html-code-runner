@@ -21,7 +21,7 @@
             android:text="@string/app_name"
             android:textColor="@color/text"
             android:textSize="17sp"
-            android:textStyle="600"
+            android:textStyle="bold"
             android:letterSpacing="0.2" />
     </LinearLayout>
 
@@ -46,7 +46,7 @@
             android:text="@string/tab_html"
             android:textColor="@drawable/tab_text"
             android:textSize="12sp"
-            android:textStyle="600"
+            android:textStyle="bold"
             android:checked="true"
             android:gravity="center" />
 
@@ -60,7 +60,7 @@
             android:text="@string/tab_css"
             android:textColor="@drawable/tab_text"
             android:textSize="12sp"
-            android:textStyle="600"
+            android:textStyle="bold"
             android:gravity="center" />
 
         <RadioButton
@@ -73,7 +73,7 @@
             android:text="@string/tab_js"
             android:textColor="@drawable/tab_text"
             android:textSize="12sp"
-            android:textStyle="600"
+            android:textStyle="bold"
             android:gravity="center" />
     </RadioGroup>
 
@@ -99,7 +99,7 @@
                 android:text="@string/tab_html"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp"
-                android:textStyle="600"
+                android:textStyle="bold"
                 android:letterSpacing="0.4" />
 
             <View
@@ -149,7 +149,7 @@
             android:text="@string/live_preview"
             android:textColor="@color/text_muted"
             android:textSize="11sp"
-            android:textStyle="600"
+            android:textStyle="bold"
             android:letterSpacing="0.4"
             android:paddingBottom="12dp" />
 
@@ -183,7 +183,7 @@
             android:text="@string/btn_reset"
             android:textColor="@color/text"
             android:textSize="13sp"
-            android:textStyle="600" />
+            android:textStyle="bold" />
 
         <Button
             android:id="@+id/btn_run"
@@ -196,7 +196,7 @@
             android:text="@string/btn_run"
             android:textColor="@color/accent_fg"
             android:textSize="13sp"
-            android:textStyle="600" />
+            android:textStyle="bold" />
 
         <Button
             android:id="@+id/btn_copy"
@@ -209,7 +209,7 @@
             android:text="@string/btn_copy"
             android:textColor="@color/text"
             android:textSize="13sp"
-            android:textStyle="600" />
+            android:textStyle="bold" />
 
         <Button
             android:id="@+id/btn_download"
@@ -221,7 +221,7 @@
             android:text="@string/btn_download"
             android:textColor="@color/text"
             android:textSize="13sp"
-            android:textStyle="600" />
+            android:textStyle="bold" />
     </LinearLayout>
 
 </LinearLayout>
