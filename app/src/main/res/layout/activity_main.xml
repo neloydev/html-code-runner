@@ -5,12 +5,11 @@
     android:background="@color/bg"
     android:orientation="vertical">
 
-    <!-- App bar -->
+    <!-- App bar: calm surface, subtle bottom hairline -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="52dp"
         android:background="@color/surface"
-        android:elevation="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingLeft="16dp"
@@ -21,18 +20,19 @@
             android:layout_height="wrap_content"
             android:text="@string/app_name"
             android:textColor="@color/text"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:textSize="17sp"
+            android:textStyle="600"
+            android:letterSpacing="0.2" />
     </LinearLayout>
 
-    <!-- Tab selector -->
+    <!-- Tab selector: neutral surface-2, one active accent underline -->
     <RadioGroup
         android:id="@+id/tab_group"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="40dp"
         android:background="@color/surface_2"
         android:divider="@color/divider"
-        android:dividerPadding="4dp"
+        android:dividerPadding="8dp"
         android:showDividers="middle"
         android:orientation="horizontal">
 
@@ -44,9 +44,9 @@
             android:button="@null"
             android:background="@drawable/tab_selector"
             android:text="@string/tab_html"
-            android:textColor="@color/tab_text"
-            android:textSize="13sp"
-            android:textStyle="bold"
+            android:textColor="@drawable/tab_text"
+            android:textSize="12sp"
+            android:textStyle="600"
             android:checked="true"
             android:gravity="center" />
 
@@ -58,9 +58,9 @@
             android:button="@null"
             android:background="@drawable/tab_selector"
             android:text="@string/tab_css"
-            android:textColor="@color/tab_text"
-            android:textSize="13sp"
-            android:textStyle="bold"
+            android:textColor="@drawable/tab_text"
+            android:textSize="12sp"
+            android:textStyle="600"
             android:gravity="center" />
 
         <RadioButton
@@ -71,26 +71,26 @@
             android:button="@null"
             android:background="@drawable/tab_selector"
             android:text="@string/tab_js"
-            android:textColor="@color/tab_text"
-            android:textSize="13sp"
-            android:textStyle="bold"
+            android:textColor="@drawable/tab_text"
+            android:textSize="12sp"
+            android:textStyle="600"
             android:gravity="center" />
     </RadioGroup>
 
-    <!-- Editor card -->
+    <!-- Editor card: surface card with subtle border, stacked internals -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:background="@color/surface"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="16dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:paddingBottom="8dp">
+            android:paddingBottom="12dp">
 
             <TextView
                 android:id="@+id/lang_label"
@@ -98,8 +98,9 @@
                 android:layout_height="wrap_content"
                 android:text="@string/tab_html"
                 android:textColor="@color/text_muted"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textSize="11sp"
+                android:textStyle="600"
+                android:letterSpacing="0.4" />
 
             <View
                 android:layout_width="0dp"
@@ -124,31 +125,33 @@
             android:gravity="top|start"
             android:hint="@string/hint_html"
             android:inputType="textMultiLine|textNoSuggestions"
-            android:minLines="8"
+            android:minLines="6"
             android:padding="0dp"
+            android:scrollbarStyle="outsideOverlay"
             android:scrollbars="vertical"
             android:textColor="@color/text"
             android:textColorHint="@color/text_dim"
             android:textSize="13sp" />
     </LinearLayout>
 
-    <!-- Preview card -->
+    <!-- Preview card: surface card with subtle border -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:background="@color/surface"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="16dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/live_preview"
             android:textColor="@color/text_muted"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:paddingBottom="8dp" />
+            android:textSize="11sp"
+            android:textStyle="600"
+            android:letterSpacing="0.4"
+            android:paddingBottom="12dp" />
 
         <WebView
             android:id="@+id/preview_webview"
@@ -157,66 +160,68 @@
             android:background="@color/preview_bg" />
     </LinearLayout>
 
-    <!-- Action bar -->
+    <!-- Action bar: four equal buttons, stacked with gap, no overlap -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="wrap_content"
         android:background="@color/surface"
         android:elevation="2dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
         android:paddingLeft="12dp"
         android:paddingRight="12dp">
 
         <Button
             android:id="@+id/btn_reset"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="44dp"
             android:layout_weight="1"
-            android:layout_marginRight="6dp"
+            android:layout_marginRight="8dp"
             android:background="@drawable/btn_outline"
             android:text="@string/btn_reset"
             android:textColor="@color/text"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="600" />
 
         <Button
             android:id="@+id/btn_run"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="44dp"
             android:layout_weight="1"
-            android:layout_marginLeft="6dp"
-            android:layout_marginRight="6dp"
+            android:layout_marginLeft="8dp"
+            android:layout_marginRight="8dp"
             android:background="@drawable/btn_fill"
             android:text="@string/btn_run"
             android:textColor="@color/accent_fg"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="600" />
 
         <Button
             android:id="@+id/btn_copy"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="44dp"
             android:layout_weight="1"
-            android:layout_marginLeft="6dp"
-            android:layout_marginRight="6dp"
+            android:layout_marginLeft="8dp"
+            android:layout_marginRight="8dp"
             android:background="@drawable/btn_outline"
             android:text="@string/btn_copy"
             android:textColor="@color/text"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="600" />
 
         <Button
             android:id="@+id/btn_download"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="44dp"
             android:layout_weight="1"
-            android:layout_marginLeft="6dp"
+            android:layout_marginLeft="8dp"
             android:background="@drawable/btn_outline"
             android:text="@string/btn_download"
             android:textColor="@color/text"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="600" />
     </LinearLayout>
 
 </LinearLayout>

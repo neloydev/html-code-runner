@@ -1,4 +1,5 @@
 <resources>
+    <!-- Calm neutral ramp + one indigo accent (unslop) -->
     <color name="bg">#F8FAFC</color>
     <color name="surface">#FFFFFF</color>
     <color name="surface_2">#F1F5F9</color>
@@ -12,8 +13,6 @@
     <color name="accent_hover">#4338CA</color>
     <color name="accent_fg">#FFFFFF</color>
     <color name="accent_bg">#E0E7FF</color>
-    <color name="danger">#DC2626</color>
-    <color name="danger_fg">#FFFFFF</color>
     <color name="preview_bg">#FFFFFF</color>
     <color name="window_bg">#F8FAFC</color>
     <color name="divider">#E2E8F0</color>

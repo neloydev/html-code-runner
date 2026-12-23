@@ -11,7 +11,6 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebSettings;
@@ -284,8 +283,7 @@ public class MainActivity extends Activity {
                 "</body>\n" +
                 "</html>";
 
-        String dataUri = "data:text/html;base64," + Base64.encodeToString(full.getBytes(), Base64.NO_WRAP);
-        previewWebView.loadDataWithBaseURL(null, dataUri, "text/html", "utf-8", null);
+        previewWebView.loadDataWithBaseURL("file:///android_asset/", full, "text/html", "utf-8", null);
     }
 
     private void resetCode() {
